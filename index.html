@@ -1,0 +1,1412 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>VETI</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+/* ── Design tokens ── */
+:root {
+  /* Colors */
+  --pink:        #FF6B9D;
+  --pink-soft:   #FFE9F3;
+  --pink-dark:   #E0558A;
+  --danger:      #FF3B5C;
+  --warn:        #FF9500;
+  --safe:        #34C759;
+  --secondary:   #FF9500;
+
+  /* Surfaces */
+  --bg:          #FFFFFF;
+  --bg-2:        #F9F9FB;
+  --bg-3:        #F2F2F7;
+  --border:      #EBEBED;
+  --border-2:    #D8D8DC;
+
+  /* Text */
+  --txt-hi:      #1C1C1E;
+  --txt-mid:     #636366;
+  --txt-lo:      #AEAEB2;
+
+  /* Desktop frame */
+  --frame-bg:    #E8E8EC;
+  --frame-shadow: 0 32px 96px rgba(0,0,0,0.22), 0 8px 24px rgba(0,0,0,0.12);
+
+  /* Shadows */
+  --card-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  --fab-shadow:  0 4px 20px rgba(255,107,157,0.45);
+
+  color-scheme: light;
+  font-family: 'Noto Sans KR', -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:        #1C1C1E;
+    --bg-2:      #2C2C2E;
+    --bg-3:      #3A3A3C;
+    --border:    #3A3A3C;
+    --border-2:  #48484A;
+    --txt-hi:    #F5F5F7;
+    --txt-mid:   #AEAEB2;
+    --txt-lo:    #636366;
+    --frame-bg:  #111113;
+    --pink-soft: #3D1428;
+    --frame-shadow: 0 32px 96px rgba(0,0,0,0.6), 0 8px 24px rgba(0,0,0,0.4);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg:        #1C1C1E;
+  --bg-2:      #2C2C2E;
+  --bg-3:      #3A3A3C;
+  --border:    #3A3A3C;
+  --border-2:  #48484A;
+  --txt-hi:    #F5F5F7;
+  --txt-mid:   #AEAEB2;
+  --txt-lo:    #636366;
+  --frame-bg:  #111113;
+  --pink-soft: #3D1428;
+  --frame-shadow: 0 32px 96px rgba(0,0,0,0.6), 0 8px 24px rgba(0,0,0,0.4);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: var(--frame-bg);
+}
+
+/* ── Outer stage ── */
+.stage {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100%;
+  padding: max(32px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px));
+  padding-block: 32px 48px;
+}
+
+/* ── Phone frame ── */
+.phone {
+  width: 390px;
+  height: 844px;
+  background: var(--bg);
+  border-radius: 50px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: var(--frame-shadow), inset 0 0 0 1px rgba(255,255,255,0.08), inset 0 0 0 1.5px rgba(0,0,0,0.12);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+/* Notch / Dynamic Island */
+.phone::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 120px;
+  height: 34px;
+  background: #000;
+  border-radius: 20px;
+  z-index: 999;
+}
+
+/* Status bar */
+.status-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 28px 0;
+  height: 54px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--txt-hi);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 10;
+}
+.status-time { font-size: 15px; font-weight: 700; }
+.status-icons { display: flex; align-items: center; gap: 5px; font-size: 11px; }
+
+/* ── Screen system ── */
+.screen { display: none; flex-direction: column; flex: 1; overflow: hidden; }
+.screen.active { display: flex; }
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.screen.active { animation: slideIn 0.22s ease; }
+
+/* ── Top bar ── */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px 10px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.topbar-title { font-size: 17px; font-weight: 700; color: var(--txt-hi); }
+.topbar-back {
+  font-size: 15px; color: var(--pink); cursor: pointer;
+  display: flex; align-items: center; gap: 2px;
+  padding: 4px 0; font-weight: 500;
+}
+.topbar-action { font-size: 14px; color: var(--pink); cursor: pointer; font-weight: 600; }
+
+/* ── Scroll area ── */
+.scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px 100px;
+  -webkit-overflow-scrolling: touch;
+}
+.scroll::-webkit-scrollbar { display: none; }
+
+/* ── Tab bar ── */
+.tabbar {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  height: 82px;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding-bottom: 16px;
+  z-index: 100;
+}
+.tab {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  font-size: 10px; font-weight: 500; color: var(--txt-lo);
+  cursor: pointer; padding: 6px 12px; transition: color 0.15s;
+}
+.tab.active { color: var(--pink); }
+.tab svg { width: 23px; height: 23px; }
+.sos-fab {
+  width: 58px; height: 58px; border-radius: 50%;
+  background: var(--pink);
+  box-shadow: var(--fab-shadow);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 0;
+  margin-top: -16px;
+  cursor: pointer;
+  transition: transform 0.12s, box-shadow 0.12s;
+  border: 3px solid var(--bg);
+}
+.sos-fab:active { transform: scale(0.93); box-shadow: 0 2px 10px rgba(255,107,157,0.35); }
+.sos-fab-icon { font-size: 20px; line-height: 1; }
+.sos-fab-label { font-size: 9px; font-weight: 700; color: white; letter-spacing: 0.03em; }
+
+/* ── Buttons ── */
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  height: 50px; border-radius: 25px; border: none; cursor: pointer;
+  font-size: 15px; font-weight: 700; font-family: inherit;
+  transition: opacity 0.15s, transform 0.1s; width: 100%;
+  letter-spacing: -0.01em;
+}
+.btn:active { transform: scale(0.97); opacity: 0.88; }
+.btn-pink     { background: var(--pink); color: white; }
+.btn-soft     { background: var(--pink-soft); color: var(--pink); }
+.btn-outline  { background: transparent; color: var(--txt-mid); border: 1.5px solid var(--border); }
+.btn-danger   { background: var(--danger); color: white; }
+.btn-sm       { height: 38px; font-size: 13px; border-radius: 19px; }
+.btn-kakao    { background: #FEE500; color: #1A1A1E; }
+.btn-apple    { background: #000000; color: #FFFFFF; border: none; }
+
+/* ── Cards ── */
+.card {
+  background: var(--bg);
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  padding: 16px;
+  margin-bottom: 10px;
+}
+.card-row { display: flex; align-items: center; gap: 12px; }
+.card-tappable { cursor: pointer; transition: opacity 0.15s; }
+.card-tappable:active { opacity: 0.75; }
+
+/* ── Badges ── */
+.badge {
+  display: inline-flex; align-items: center;
+  padding: 3px 10px; border-radius: 20px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.01em;
+}
+.badge-danger   { background: rgba(255,59,92,0.10); color: var(--danger); }
+.badge-warn     { background: rgba(255,149,0,0.12); color: var(--warn); }
+.badge-safe     { background: rgba(52,199,89,0.12); color: var(--safe); }
+.badge-pink     { background: var(--pink-soft); color: var(--pink); }
+.badge-neutral  { background: var(--bg-3); color: var(--txt-mid); }
+
+/* ── Section labels ── */
+.sec-label {
+  font-size: 12px; font-weight: 600; color: var(--txt-lo);
+  letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 10px;
+}
+.sec-title { font-size: 22px; font-weight: 800; color: var(--txt-hi); margin-bottom: 4px; }
+
+/* ── Input ── */
+.input {
+  width: 100%; height: 48px; border-radius: 14px;
+  border: 1.5px solid var(--border); background: var(--bg-2);
+  padding: 0 14px; font-size: 15px; color: var(--txt-hi);
+  font-family: inherit; outline: none; transition: border-color 0.15s;
+}
+.input:focus { border-color: var(--pink); background: var(--bg); }
+.input::placeholder { color: var(--txt-lo); }
+select.input { appearance: none; cursor: pointer; }
+
+/* ── Toast ── */
+#toast {
+  position: absolute; bottom: 90px; left: 20px; right: 20px;
+  background: rgba(28,28,30,0.92); color: white;
+  backdrop-filter: blur(16px);
+  border-radius: 14px; padding: 12px 16px; font-size: 14px; font-weight: 500;
+  text-align: center; opacity: 0; transform: translateY(6px);
+  transition: all 0.22s cubic-bezier(0.4,0,0.2,1); pointer-events: none; z-index: 999;
+}
+#toast.show { opacity: 1; transform: translateY(0); }
+
+/* ── Loading overlay ── */
+.loading-overlay {
+  position: absolute; inset: 0;
+  background: rgba(255,255,255,0.88);
+  backdrop-filter: blur(12px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  z-index: 500; border-radius: 50px; gap: 16px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .loading-overlay { background: rgba(28,28,30,0.88); }
+}
+:root[data-theme="dark"] .loading-overlay { background: rgba(28,28,30,0.88); }
+.loading-ring {
+  width: 52px; height: 52px; border-radius: 50%;
+  border: 3px solid var(--pink-soft); border-top-color: var(--pink);
+  animation: spin 0.75s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Onboarding ── */
+.onboard-slide {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 40px 32px; text-align: center;
+}
+.onboard-graphic {
+  width: 180px; height: 180px; border-radius: 48px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 80px; margin-bottom: 28px;
+  background: var(--pink-soft);
+}
+.onboard-title { font-size: 24px; font-weight: 800; color: var(--txt-hi); line-height: 1.3; margin-bottom: 10px; text-wrap: balance; }
+.onboard-desc { font-size: 15px; color: var(--txt-mid); line-height: 1.65; }
+.dots { display: flex; gap: 6px; justify-content: center; padding: 20px 0 8px; }
+.dot { width: 7px; height: 7px; border-radius: 4px; background: var(--border); transition: all 0.2s; }
+.dot.active { background: var(--pink); width: 22px; }
+
+/* ── Pet cards ── */
+.pet-card {
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  padding: 12px 10px; border-radius: 20px; border: 2px solid var(--border);
+  background: var(--bg); cursor: pointer; min-width: 76px;
+  transition: all 0.15s;
+}
+.pet-card.selected { border-color: var(--pink); background: var(--pink-soft); }
+.pet-avatar {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: var(--bg-3); display: flex; align-items: center; justify-content: center; font-size: 20px;
+}
+.pet-card.selected .pet-avatar { background: rgba(255,107,157,0.15); }
+.pet-label { font-size: 12px; font-weight: 600; color: var(--txt-hi); }
+
+/* ── SOS Banner ── */
+.sos-banner {
+  background: var(--pink); border-radius: 24px; padding: 16px 18px;
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px; cursor: pointer;
+}
+
+/* ── Progress bar ── */
+.prog-bar { height: 3px; background: var(--border); border-radius: 2px; margin-bottom: 20px; }
+.prog-fill { height: 100%; border-radius: 2px; background: var(--pink); transition: width 0.4s; }
+
+/* ── Symptom pills ── */
+.symptom-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 7px 14px; border-radius: 20px; border: 1.5px solid var(--border);
+  font-size: 13px; color: var(--txt-mid); cursor: pointer; margin: 3px;
+  transition: all 0.14s; background: var(--bg); font-family: inherit;
+}
+.symptom-pill.on { background: var(--pink-soft); border-color: var(--pink); color: var(--pink); font-weight: 600; }
+
+/* ── Video upload ── */
+.vid-upload {
+  border: 2px dashed var(--pink); border-radius: 20px;
+  background: var(--pink-soft); padding: 28px 20px;
+  text-align: center; cursor: pointer; margin-bottom: 20px;
+  transition: opacity 0.15s;
+}
+.vid-upload:active { opacity: 0.78; }
+
+/* ── Check items ── */
+.check-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid var(--border); cursor: pointer;
+}
+.check-item:last-child { border-bottom: none; }
+.checkbox {
+  width: 24px; height: 24px; border-radius: 8px;
+  border: 1.5px solid var(--border-2); background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: all 0.15s;
+}
+.checkbox.on { background: var(--pink); border-color: var(--pink); }
+
+/* ── Risk card ── */
+.risk-card {
+  border-radius: 24px; padding: 22px; text-align: center; margin-bottom: 14px;
+}
+.risk-1 { background: rgba(255,59,92,0.07); border: 2px solid rgba(255,59,92,0.25); }
+.risk-2 { background: rgba(255,149,0,0.07); border: 2px solid rgba(255,149,0,0.25); }
+.risk-3 { background: rgba(255,149,0,0.07); border: 2px solid rgba(255,149,0,0.20); }
+.risk-4 { background: rgba(52,199,89,0.07); border: 2px solid rgba(52,199,89,0.25); }
+.risk-emoji { font-size: 36px; margin-bottom: 6px; }
+.risk-label { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+.risk-desc { font-size: 14px; color: var(--txt-mid); }
+
+/* ── Hospital card ── */
+.hosp-card {
+  background: var(--bg); border-radius: 18px; border: 1.5px solid var(--border);
+  padding: 14px 16px; margin-bottom: 10px; cursor: pointer; transition: border-color 0.15s, background 0.15s;
+}
+.hosp-card.on { border-color: var(--pink); background: var(--pink-soft); }
+.hosp-card:active { opacity: 0.82; }
+.eta-pill {
+  background: var(--pink-soft); color: var(--pink);
+  border-radius: 10px; padding: 4px 10px; font-size: 12px; font-weight: 700;
+}
+
+/* ── Map placeholder ── */
+.map-box {
+  background: linear-gradient(135deg, #E8F0F8 0%, #D4E8F4 100%);
+  border-radius: 18px; height: 158px; position: relative; overflow: hidden;
+  margin-bottom: 14px; border: 1px solid #C0D0E0;
+}
+.map-pin {
+  position: absolute; width: 30px; height: 30px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: white; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.18); transition: transform 0.15s;
+}
+.map-pin:active { transform: scale(1.1); }
+.map-p1 { background: var(--pink); top: 52px; left: 90px; }
+.map-p2 { background: white; border: 2px solid var(--pink); color: var(--pink); top: 86px; left: 170px; }
+.map-p3 { background: white; border: 2px solid var(--pink); color: var(--pink); top: 36px; left: 210px; }
+.my-dot {
+  position: absolute; top: 76px; left: 122px; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--pink); border: 2.5px solid white;
+  box-shadow: 0 0 0 5px rgba(255,107,157,0.18);
+}
+
+/* ── Filter tags ── */
+.filter-tag {
+  display: inline-flex; align-items: center; padding: 7px 14px;
+  border-radius: 20px; font-size: 13px; font-weight: 500;
+  border: 1.5px solid var(--border); background: var(--bg); color: var(--txt-mid);
+  cursor: pointer; transition: all 0.14s; white-space: nowrap;
+}
+.filter-tag.on { background: var(--pink-soft); border-color: var(--pink); color: var(--pink); font-weight: 700; }
+
+/* ── Toggle ── */
+.toggle-wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.toggle {
+  width: 48px; height: 28px; border-radius: 14px; background: var(--border-2);
+  position: relative; cursor: pointer; transition: background 0.2s; flex-shrink: 0;
+}
+.toggle.on { background: var(--safe); }
+.toggle-thumb {
+  width: 24px; height: 24px; border-radius: 50%; background: white;
+  position: absolute; top: 2px; left: 2px; transition: transform 0.2s;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.18);
+}
+.toggle.on .toggle-thumb { transform: translateX(20px); }
+
+/* ── Archive tabs ── */
+.archive-tabs {
+  display: flex; background: var(--bg-3); border-radius: 14px; padding: 3px;
+  margin-bottom: 16px;
+}
+.archive-tab {
+  flex: 1; text-align: center; padding: 8px; border-radius: 11px;
+  font-size: 13px; font-weight: 500; cursor: pointer; color: var(--txt-mid);
+  transition: all 0.15s;
+}
+.archive-tab.on {
+  background: var(--bg); color: var(--pink); font-weight: 700;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+
+/* ── Receipt card ── */
+.receipt-card {
+  background: var(--bg); border-radius: 16px; border: 1px solid var(--border);
+  padding: 14px 16px; margin-bottom: 8px; cursor: pointer;
+  transition: opacity 0.15s;
+}
+.receipt-card:active { opacity: 0.75; }
+
+/* ── Insurance card ── */
+.ins-card {
+  background: var(--bg); border-radius: 18px; border: 1.5px solid var(--border);
+  padding: 16px; margin-bottom: 12px; cursor: pointer;
+}
+.ins-card.top { border-color: var(--pink); }
+
+/* ── Menu rows ── */
+.menu-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 15px 0; border-bottom: 1px solid var(--border); cursor: pointer;
+}
+.menu-row:last-child { border-bottom: none; }
+
+/* ── Stars ── */
+.stars { color: #FFB020; font-size: 12px; }
+
+/* ── Divider ── */
+.divider { height: 1px; background: var(--border); margin: 14px 0; }
+
+/* ── Home indicator bar (iPhone) ── */
+.home-bar {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 134px;
+  height: 5px;
+  background: var(--txt-hi);
+  border-radius: 3px;
+  opacity: 0.18;
+  z-index: 200;
+  pointer-events: none;
+}
+
+/* ── Responsive: full screen on mobile ── */
+@media (max-width: 430px) {
+  .stage { padding: 0; }
+  .phone { border-radius: 0; height: 100dvh; box-shadow: none; }
+  .phone::before { display: none; }
+  .home-bar { display: none; }
+}
+</style>
+
+<div class="stage">
+<div class="phone" id="app">
+
+  <!-- Status bar -->
+  <div class="status-bar">
+    <div class="status-time">9:41</div>
+    <div class="status-icons">
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="0" y="3" width="3" height="9" rx="1"/><rect x="4" y="2" width="3" height="10" rx="1"/><rect x="8" y="0" width="3" height="12" rx="1"/><rect x="12" y="0" width="3" height="12" rx="1" opacity=".3"/></svg>
+      <svg width="15" height="12" viewBox="0 0 15 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7.5 2.5c2.4 0 4.5 1 6 2.6M1.5 5.1C3 3.5 5.1 2.5 7.5 2.5M4.5 7.5c.8-.9 1.8-1.5 3-1.5s2.2.6 3 1.5"/><circle cx="7.5" cy="10" r="1.2" fill="currentColor" stroke="none"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="3.5" stroke="currentColor" stroke-opacity=".35"/><rect x="2" y="2" width="16" height="8" rx="2" fill="currentColor"/><path d="M23 4v4a2 2 0 000-4z" fill="currentColor" opacity=".4"/></svg>
+    </div>
+  </div>
+
+  <!-- S001 Onboard -->
+  <div class="screen active" data-s="onboard">
+    <div style="flex:1;display:flex;flex-direction:column;">
+      <div class="onboard-slide">
+        <div class="onboard-graphic" id="ob-emoji">🐾</div>
+        <div class="onboard-title" id="ob-title">VETI에 오신 걸 환영해요</div>
+        <div class="onboard-desc" id="ob-desc">반려동물 응급 상황, 이제 혼자 걱정하지 마세요. AI가 5초 만에 위험도를 판정해 드려요.</div>
+      </div>
+      <div class="dots" id="ob-dots">
+        <div class="dot active"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+      <div style="padding: 0 20px 36px;">
+        <button class="btn btn-pink" id="ob-btn" onclick="onboardNext()">다음</button>
+        <button class="btn btn-outline" onclick="go('login')" style="margin-top:8px;height:40px;font-size:14px;">건너뛰기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- S002 Login -->
+  <div class="screen" data-s="login">
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:40px 24px;">
+      <div style="text-align:center;margin-bottom:36px;">
+        <div style="font-size:52px;margin-bottom:14px;line-height:1;">🐾</div>
+        <div style="font-size:28px;font-weight:800;color:var(--txt-hi);letter-spacing:-0.02em;">VETI</div>
+        <div style="font-size:14px;color:var(--txt-mid);margin-top:5px;">반려동물 응급 AI 케어</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button class="btn btn-kakao" onclick="go('home')">💬 카카오로 계속하기</button>
+        <button class="btn btn-apple" onclick="go('home')"> Apple로 계속하기</button>
+        <div style="display:flex;align-items:center;gap:12px;margin:4px 0;">
+          <div style="flex:1;height:1px;background:var(--border);"></div>
+          <span style="font-size:12px;color:var(--txt-lo);">또는</span>
+          <div style="flex:1;height:1px;background:var(--border);"></div>
+        </div>
+        <input class="input" placeholder="010-0000-0000" style="margin-bottom:0;">
+        <button class="btn btn-pink" onclick="go('home')">인증번호 받기</button>
+      </div>
+      <p style="text-align:center;font-size:12px;color:var(--txt-lo);margin-top:20px;line-height:1.6;">
+        가입 시 <span style="color:var(--pink);">이용약관</span> 및 <span style="color:var(--pink);">개인정보처리방침</span>에 동의합니다
+      </p>
+    </div>
+  </div>
+
+  <!-- S003 Home -->
+  <div class="screen" data-s="home">
+    <div class="topbar">
+      <div style="font-size:20px;font-weight:800;color:var(--txt-hi);letter-spacing:-0.02em;">VETI <span style="font-size:16px;">🐾</span></div>
+      <div onclick="toast('새로운 알림이 없어요')" style="width:36px;height:36px;border-radius:18px;background:var(--bg-2);display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid var(--border);">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--txt-hi)" stroke-width="1.8"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+      </div>
+    </div>
+    <div class="scroll">
+      <!-- SOS Banner -->
+      <div class="sos-banner" onclick="go('triage-input')">
+        <div>
+          <div style="font-size:15px;font-weight:700;color:white;">🚨 응급 증상이 있나요?</div>
+          <div style="font-size:13px;color:rgba(255,255,255,0.78);margin-top:3px;">SOS · AI 위험도 즉시 판정</div>
+        </div>
+        <div style="background:white;color:var(--pink);border-radius:16px;padding:8px 16px;font-size:13px;font-weight:700;">지금 판정</div>
+      </div>
+
+      <!-- Pets -->
+      <div class="sec-label">내 반려동물</div>
+      <div style="display:flex;gap:8px;margin-bottom:20px;overflow-x:auto;padding-bottom:4px;">
+        <div class="pet-card selected" onclick="selectPet(this,'초코')">
+          <div class="pet-avatar">🐶</div>
+          <span class="pet-label">초코</span>
+        </div>
+        <div class="pet-card" onclick="selectPet(this,'루나')">
+          <div class="pet-avatar" style="background:var(--bg-3);">🐱</div>
+          <span class="pet-label">루나</span>
+        </div>
+        <div class="pet-card" onclick="go('profile-add')" style="border-style:dashed;min-width:72px;">
+          <div class="pet-avatar" style="background:transparent;font-size:22px;color:var(--txt-lo);">+</div>
+          <span class="pet-label" style="color:var(--txt-lo);">추가</span>
+        </div>
+      </div>
+
+      <!-- Current pet info -->
+      <div class="card card-tappable" onclick="go('profile-add')" style="margin-bottom:20px;">
+        <div class="card-row">
+          <div style="width:48px;height:48px;border-radius:24px;background:var(--pink-soft);display:flex;align-items:center;justify-content:center;font-size:24px;">🐶</div>
+          <div style="flex:1;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+              <span style="font-size:16px;font-weight:700;color:var(--txt-hi);" id="pet-name-display">초코</span>
+              <span class="badge badge-pink">말티즈</span>
+            </div>
+            <span style="font-size:13px;color:var(--txt-mid);">3세 · 4.2kg · 슬개골 탈구</span>
+          </div>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--txt-lo)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+      </div>
+
+      <!-- Recent records -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <div class="sec-label" style="margin:0;">최근 판정 기록</div>
+        <span style="font-size:13px;color:var(--pink);cursor:pointer;font-weight:600;" onclick="go('archive')">전체보기</span>
+      </div>
+      <div class="card card-tappable" onclick="go('triage-result')" style="margin-bottom:8px;">
+        <div class="card-row">
+          <div style="width:40px;height:40px;border-radius:20px;background:rgba(255,149,0,0.10);display:flex;align-items:center;justify-content:center;font-size:18px;">🐾</div>
+          <div style="flex:1;">
+            <div style="display:flex;align-items:center;gap:7px;margin-bottom:3px;">
+              <span style="font-size:15px;font-weight:600;color:var(--txt-hi);">구토 · 무기력</span>
+              <span class="badge badge-warn">2단계</span>
+            </div>
+            <span style="font-size:12px;color:var(--txt-mid);">어제 오후 11:32</span>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--txt-lo)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+      </div>
+      <div class="card card-tappable" onclick="go('triage-result')">
+        <div class="card-row">
+          <div style="width:40px;height:40px;border-radius:20px;background:rgba(52,199,89,0.10);display:flex;align-items:center;justify-content:center;font-size:18px;">🐾</div>
+          <div style="flex:1;">
+            <div style="display:flex;align-items:center;gap:7px;margin-bottom:3px;">
+              <span style="font-size:15px;font-weight:600;color:var(--txt-hi);">다리 절뚝임</span>
+              <span class="badge badge-safe">4단계</span>
+            </div>
+            <span style="font-size:12px;color:var(--txt-mid);">3일 전 오전 9:14</span>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--txt-lo)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+      </div>
+
+      <!-- Quick menu -->
+      <div class="sec-label" style="margin-top:20px;">빠른 메뉴</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="card card-tappable" onclick="go('hospital')" style="text-align:center;padding:20px 12px;cursor:pointer;">
+          <div style="font-size:30px;margin-bottom:7px;">🏥</div>
+          <div style="font-size:14px;font-weight:600;color:var(--txt-hi);">병원 찾기</div>
+          <div style="font-size:11px;color:var(--txt-lo);margin-top:2px;">24시 응급</div>
+        </div>
+        <div class="card card-tappable" onclick="go('insurance')" style="text-align:center;padding:20px 12px;cursor:pointer;">
+          <div style="font-size:30px;margin-bottom:7px;">🛡️</div>
+          <div style="font-size:14px;font-weight:600;color:var(--txt-hi);">펫보험 추천</div>
+          <div style="font-size:11px;color:var(--txt-lo);margin-top:2px;">맞춤 분석</div>
+        </div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab active" onclick="go('home')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>홈
+      </div>
+      <div class="tab" onclick="go('archive')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>보관함
+      </div>
+      <div class="sos-fab" onclick="go('triage-input')"><div class="sos-fab-icon">🚨</div><div class="sos-fab-label">SOS</div></div>
+      <div class="tab" onclick="go('hospital')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>병원
+      </div>
+      <div class="tab" onclick="go('mypage')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>마이
+      </div>
+    </div>
+    <div class="home-bar"></div>
+  </div>
+
+  <!-- S005 Triage Input -->
+  <div class="screen" data-s="triage-input">
+    <div class="topbar">
+      <div class="topbar-back" onclick="go('home')">‹ 뒤로</div>
+      <div class="topbar-title">AI 판정</div>
+      <div style="font-size:13px;color:var(--txt-mid);font-weight:600;">1 / 3</div>
+    </div>
+    <div class="scroll">
+      <div class="prog-bar"><div class="prog-fill" style="width:33%"></div></div>
+
+      <div class="sec-label">5초 증상 영상</div>
+      <div class="vid-upload" onclick="toast('카메라가 열립니다 (데모)')">
+        <div style="font-size:36px;margin-bottom:10px;">📹</div>
+        <div style="font-size:15px;font-weight:700;color:var(--pink);margin-bottom:4px;">촬영하거나 선택하기</div>
+        <div style="font-size:13px;color:var(--txt-mid);">5초 이내 영상으로 판정 정확도를 높여요</div>
+      </div>
+
+      <div class="sec-label">증상 부위</div>
+      <div style="display:flex;flex-wrap:wrap;margin-bottom:20px;">
+        <button class="symptom-pill on" onclick="togglePill(this)">전신</button>
+        <button class="symptom-pill" onclick="togglePill(this)">머리 · 목</button>
+        <button class="symptom-pill" onclick="togglePill(this)">복부</button>
+        <button class="symptom-pill" onclick="togglePill(this)">다리 · 발</button>
+        <button class="symptom-pill" onclick="togglePill(this)">피부</button>
+        <button class="symptom-pill" onclick="togglePill(this)">눈 · 귀</button>
+      </div>
+
+      <div class="sec-label">증상 체크 (복수 선택)</div>
+      <div class="card" style="padding:4px 16px;">
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="checkbox on"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5l3.5 3.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <span style="font-size:15px;color:var(--txt-hi);">구토 / 설사</span>
+        </div>
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="checkbox"></div>
+          <span style="font-size:15px;color:var(--txt-hi);">발작 / 경련</span>
+        </div>
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="checkbox"></div>
+          <span style="font-size:15px;color:var(--txt-hi);">무기력 / 식욕 저하</span>
+        </div>
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="checkbox on"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5l3.5 3.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <span style="font-size:15px;color:var(--txt-hi);">호흡 곤란</span>
+        </div>
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="checkbox"></div>
+          <span style="font-size:15px;color:var(--txt-hi);">이물질 섭취</span>
+        </div>
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="checkbox"></div>
+          <span style="font-size:15px;color:var(--txt-hi);">출혈</span>
+        </div>
+      </div>
+
+      <div class="sec-label" style="margin-top:16px;">증상 발생 시간</div>
+      <select class="input" style="margin-bottom:24px;">
+        <option>30분 미만</option>
+        <option selected>30분 ~ 1시간</option>
+        <option>1 ~ 3시간</option>
+        <option>3시간 이상</option>
+      </select>
+
+      <button class="btn btn-pink" onclick="startAnalysis()">🔍 AI 판정 시작</button>
+    </div>
+  </div>
+
+  <!-- S006 Triage Result -->
+  <div class="screen" data-s="triage-result">
+    <div class="topbar">
+      <div class="topbar-back" onclick="go('home')">‹ 홈으로</div>
+      <div class="topbar-title">판정 결과</div>
+      <div onclick="toast('공유 링크가 복사되었어요 ✓')" style="cursor:pointer;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--txt-hi)" stroke-width="1.8"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+      </div>
+    </div>
+    <div class="scroll">
+      <div class="risk-card risk-2">
+        <div class="risk-emoji">🟠</div>
+        <div class="risk-label" style="color:var(--warn);">2단계 · 주의</div>
+        <div class="risk-desc">빠른 시간 내 병원 방문이 필요해요</div>
+      </div>
+      <div class="card">
+        <div style="font-size:14px;font-weight:700;color:var(--txt-hi);margin-bottom:10px;">🤖 AI 판정 근거</div>
+        <div style="font-size:13px;color:var(--txt-mid);line-height:1.75;">
+          · 반복 구토 + 호흡 곤란 조합<br>
+          · 증상 지속 30분 ~ 1시간<br>
+          · 말티즈 소화기 민감도 고려<br>
+          · 연령(3세) 및 기저 질환 반영
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-size:14px;font-weight:700;color:var(--txt-hi);margin-bottom:10px;">💊 즉시 대처법</div>
+        <div style="font-size:13px;color:var(--txt-hi);line-height:1.9;">
+          <div>1. 물 섭취 제한 (구토 악화 방지)</div>
+          <div>2. 복부 압박 금지</div>
+          <div>3. 이동 시 평평히 눕혀 이송</div>
+        </div>
+        <div style="margin-top:10px;padding:9px 12px;background:rgba(255,149,0,0.08);border-radius:12px;">
+          <span style="font-size:12px;color:var(--warn);font-weight:600;">⚠️ 가정 처치 금지 · 즉시 이동 권장</span>
+        </div>
+      </div>
+      <button class="btn btn-pink" onclick="go('hospital')" style="margin-bottom:10px;">🏥 가까운 병원 찾기</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px;">
+        <button class="btn btn-outline btn-sm" onclick="toast('카카오톡으로 공유됩니다')">📤 보호자 공유</button>
+        <button class="btn btn-outline btn-sm" onclick="go('archive')">💾 기록 저장</button>
+      </div>
+      <div class="card" style="background:var(--bg-2);">
+        <div style="font-size:12px;color:var(--txt-lo);margin-bottom:10px;font-weight:600;letter-spacing:0.03em;text-transform:uppercase;">위험도 단계</div>
+        <div style="display:flex;flex-direction:column;gap:7px;font-size:13px;">
+          <div>🔴 <b>1단계</b> — 즉시 응급실</div>
+          <div style="color:var(--warn);font-weight:600;">🟠 <b>2단계</b> — 빠른 병원 방문 ◀ 현재</div>
+          <div>🟡 <b>3단계</b> — 당일 내 진료</div>
+          <div>🟢 <b>4단계</b> — 가정 관찰 가능</div>
+        </div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>홈</div>
+      <div class="tab" onclick="go('archive')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2"/></svg>보관함</div>
+      <div class="sos-fab" onclick="go('triage-input')"><div class="sos-fab-icon">🚨</div><div class="sos-fab-label">SOS</div></div>
+      <div class="tab" onclick="go('hospital')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>병원</div>
+      <div class="tab" onclick="go('mypage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="7" r="4"/></svg>마이</div>
+    </div>
+    <div class="home-bar"></div>
+  </div>
+
+  <!-- S007 Hospital -->
+  <div class="screen" data-s="hospital">
+    <div class="topbar">
+      <div class="topbar-back" onclick="goBack()">‹ 뒤로</div>
+      <div class="topbar-title">가까운 병원</div>
+      <div></div>
+    </div>
+    <div class="scroll">
+      <input class="input" placeholder="병원 이름으로 검색" style="margin-bottom:12px;">
+      <div style="display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;">
+        <div class="filter-tag on">24시 운영</div>
+        <div class="filter-tag" onclick="toggleFilter(this)">거리순</div>
+        <div class="filter-tag" onclick="toggleFilter(this)">평점순</div>
+        <div class="filter-tag" onclick="toggleFilter(this)">진료비순</div>
+      </div>
+      <!-- Map -->
+      <div class="map-box">
+        <div class="my-dot"></div>
+        <div class="map-pin map-p1" onclick="go('hospital-detail')">1</div>
+        <div class="map-pin map-p2" onclick="go('hospital-detail')">2</div>
+        <div class="map-pin map-p3" onclick="go('hospital-detail')">3</div>
+        <div style="position:absolute;bottom:10px;right:12px;font-size:11px;color:#8099B0;background:white;padding:3px 8px;border-radius:8px;">📍 현재 위치 기반</div>
+      </div>
+      <!-- Hospital list -->
+      <div class="hosp-card on" onclick="go('hospital-detail')">
+        <div class="card-row" style="margin-bottom:8px;">
+          <div style="width:42px;height:42px;border-radius:21px;background:var(--pink-soft);display:flex;align-items:center;justify-content:center;font-size:20px;">🏥</div>
+          <div style="flex:1;">
+            <div style="font-size:15px;font-weight:700;color:var(--txt-hi);">강남 24시 동물병원</div>
+            <div style="font-size:12px;color:var(--txt-mid);">강남구 역삼로 123</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="stars">★ 4.8</div>
+            <div style="font-size:11px;color:var(--safe);font-weight:600;">영업중</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div style="display:flex;gap:7px;align-items:center;">
+            <span class="eta-pill">🚗 ETA 8분</span>
+            <span style="font-size:12px;color:var(--txt-mid);">1.2km</span>
+          </div>
+          <span style="font-size:12px;color:var(--txt-mid);">₩3~8만원</span>
+        </div>
+      </div>
+      <div class="hosp-card" onclick="go('hospital-detail')">
+        <div class="card-row" style="margin-bottom:8px;">
+          <div style="width:42px;height:42px;border-radius:21px;background:var(--bg-3);display:flex;align-items:center;justify-content:center;font-size:20px;">🏥</div>
+          <div style="flex:1;">
+            <div style="font-size:15px;font-weight:700;color:var(--txt-hi);">서초 동물의료센터</div>
+            <div style="font-size:12px;color:var(--txt-mid);">서초구 서초대로 456</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="stars">★ 4.6</div>
+            <div style="font-size:11px;color:var(--safe);font-weight:600;">영업중</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div style="display:flex;gap:7px;align-items:center;">
+            <span class="eta-pill">🚗 ETA 14분</span>
+            <span style="font-size:12px;color:var(--txt-mid);">2.7km</span>
+          </div>
+          <span style="font-size:12px;color:var(--txt-mid);">₩4~10만원</span>
+        </div>
+      </div>
+      <div class="hosp-card" onclick="go('hospital-detail')">
+        <div class="card-row" style="margin-bottom:8px;">
+          <div style="width:42px;height:42px;border-radius:21px;background:var(--bg-3);display:flex;align-items:center;justify-content:center;font-size:20px;">🏥</div>
+          <div style="flex:1;">
+            <div style="font-size:15px;font-weight:700;color:var(--txt-hi);">역삼 반려동물병원</div>
+            <div style="font-size:12px;color:var(--txt-mid);">강남구 테헤란로 789</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="stars">★ 4.5</div>
+            <div style="font-size:11px;color:var(--warn);font-weight:600;">야간진료</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div style="display:flex;gap:7px;align-items:center;">
+            <span class="eta-pill">🚗 ETA 18분</span>
+            <span style="font-size:12px;color:var(--txt-mid);">3.4km</span>
+          </div>
+          <span style="font-size:12px;color:var(--txt-mid);">₩3~7만원</span>
+        </div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>홈</div>
+      <div class="tab" onclick="go('archive')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2"/></svg>보관함</div>
+      <div class="sos-fab" onclick="go('triage-input')"><div class="sos-fab-icon">🚨</div><div class="sos-fab-label">SOS</div></div>
+      <div class="tab active" onclick="go('hospital')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>병원</div>
+      <div class="tab" onclick="go('mypage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="7" r="4"/></svg>마이</div>
+    </div>
+    <div class="home-bar"></div>
+  </div>
+
+  <!-- S008 Hospital Detail -->
+  <div class="screen" data-s="hospital-detail">
+    <div class="topbar">
+      <div class="topbar-back" onclick="go('hospital')">‹ 뒤로</div>
+      <div class="topbar-title">병원 상세</div>
+      <div onclick="toast('📞 02-1234-5678로 연결 중...')" style="cursor:pointer;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--pink)" stroke-width="1.8"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.42 1.19 2 2 0 012.4 1h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 8.91a16 16 0 006.09 6.09l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+      </div>
+    </div>
+    <div class="scroll">
+      <div class="card">
+        <div class="card-row">
+          <div style="width:50px;height:50px;border-radius:25px;background:var(--pink-soft);display:flex;align-items:center;justify-content:center;font-size:24px;">🏥</div>
+          <div style="flex:1;">
+            <div style="font-size:17px;font-weight:700;color:var(--txt-hi);margin-bottom:2px;">강남 24시 동물병원</div>
+            <div style="font-size:12px;color:var(--txt-mid);">서울 강남구 역삼로 123</div>
+            <div style="margin-top:5px;display:flex;align-items:center;gap:8px;">
+              <span style="font-size:12px;color:var(--safe);font-weight:600;">🟢 영업중 · 24시간</span>
+              <span class="stars">★ 4.8 (234)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="background:var(--pink-soft);border-color:var(--pink);">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div>
+            <div style="font-size:12px;color:var(--pink);font-weight:700;margin-bottom:2px;">🚗 예상 도착 시간</div>
+            <div style="font-size:30px;font-weight:800;color:var(--pink);">8분</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:13px;color:var(--pink-dark);font-weight:600;">1.2km · 현재 위치 기준</div>
+            <div style="font-size:11px;color:var(--txt-mid);margin-top:3px;">실시간 교통 반영</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="toggle-wrap">
+          <div>
+            <div style="font-size:15px;font-weight:600;color:var(--txt-hi);margin-bottom:2px;">증상 리포트 사전 공유</div>
+            <div style="font-size:12px;color:var(--txt-mid);">AI 판정 결과를 병원에 미리 전송</div>
+          </div>
+          <div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-thumb"></div></div>
+        </div>
+        <div style="margin-top:10px;padding:9px 12px;background:rgba(52,199,89,0.08);border-radius:12px;font-size:12px;color:var(--safe);font-weight:600;">
+          ✅ 도착 전 의료진이 준비를 시작해요
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-size:14px;font-weight:600;color:var(--txt-hi);margin-bottom:10px;">💰 예상 진료비</div>
+        <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:4px;">
+          <span style="font-size:24px;font-weight:800;color:var(--txt-hi);">3~8만원</span>
+          <span style="font-size:12px;color:var(--txt-mid);">리뷰 142건 기준</span>
+        </div>
+        <div style="font-size:12px;color:var(--txt-lo);margin-bottom:10px;">구토·소화기 증상 평균 RAG 산출</div>
+        <div style="height:5px;background:var(--border);border-radius:3px;overflow:hidden;">
+          <div style="height:100%;width:40%;background:var(--pink);border-radius:3px;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:4px;font-size:11px;color:var(--txt-lo);font-variant-numeric:tabular-nums;">
+          <span>₩20,000</span><span>₩80,000</span><span>₩150,000</span>
+        </div>
+      </div>
+      <button class="btn btn-pink" onclick="reserveConfirm()" style="margin-bottom:10px;">📋 예약 확정 · 출발</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px;">
+        <button class="btn btn-outline btn-sm" onclick="toast('📞 02-1234-5678')">📞 전화하기</button>
+        <button class="btn btn-outline btn-sm" onclick="toast('지도 앱으로 연결합니다')">🗺️ 길 안내</button>
+      </div>
+      <div class="card">
+        <div style="font-size:14px;font-weight:600;color:var(--txt-hi);margin-bottom:10px;">최근 리뷰</div>
+        <div style="font-size:13px;color:var(--txt-mid);line-height:1.75;margin-bottom:8px;">
+          "새벽에도 친절하게 응급 처치해 주셨어요. AI 리포트 미리 보내니 대기 없이 바로 진료해 주셨어요."
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-size:11px;color:var(--txt-lo);">말티즈 보호자 · 3일 전</span>
+          <span class="stars">★★★★★</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S011 Archive -->
+  <div class="screen" data-s="archive">
+    <div class="topbar">
+      <div class="topbar-title">보관함</div>
+      <div></div>
+    </div>
+    <div class="scroll">
+      <div class="archive-tabs" id="arch-tabs">
+        <div class="archive-tab on" onclick="switchTab(0)">판정 기록</div>
+        <div class="archive-tab" onclick="switchTab(1)">영수증</div>
+        <div class="archive-tab" onclick="switchTab(2)">방문 이력</div>
+      </div>
+      <div id="arch-0">
+        <div class="receipt-card" onclick="go('triage-result')">
+          <div class="card-row">
+            <div style="width:40px;height:40px;border-radius:20px;background:rgba(255,149,0,0.10);display:flex;align-items:center;justify-content:center;font-size:18px;">🐾</div>
+            <div style="flex:1;">
+              <div style="display:flex;align-items:center;gap:7px;margin-bottom:3px;">
+                <span style="font-size:15px;font-weight:600;color:var(--txt-hi);">구토 · 무기력</span>
+                <span class="badge badge-warn">2단계</span>
+              </div>
+              <span style="font-size:12px;color:var(--txt-mid);">2026.11.09 23:32 · 초코</span>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--txt-lo)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+          </div>
+        </div>
+        <div class="receipt-card" onclick="go('triage-result')">
+          <div class="card-row">
+            <div style="width:40px;height:40px;border-radius:20px;background:rgba(52,199,89,0.10);display:flex;align-items:center;justify-content:center;font-size:18px;">🐾</div>
+            <div style="flex:1;">
+              <div style="display:flex;align-items:center;gap:7px;margin-bottom:3px;">
+                <span style="font-size:15px;font-weight:600;color:var(--txt-hi);">다리 절뚝임</span>
+                <span class="badge badge-safe">4단계</span>
+              </div>
+              <span style="font-size:12px;color:var(--txt-mid);">2026.11.07 09:14 · 초코</span>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--txt-lo)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+          </div>
+        </div>
+        <div class="receipt-card" onclick="go('triage-result')">
+          <div class="card-row">
+            <div style="width:40px;height:40px;border-radius:20px;background:rgba(255,59,92,0.10);display:flex;align-items:center;justify-content:center;font-size:18px;">🐾</div>
+            <div style="flex:1;">
+              <div style="display:flex;align-items:center;gap:7px;margin-bottom:3px;">
+                <span style="font-size:15px;font-weight:600;color:var(--txt-hi);">발작</span>
+                <span class="badge badge-danger">1단계</span>
+              </div>
+              <span style="font-size:12px;color:var(--txt-mid);">2026.10.22 03:17 · 초코</span>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--txt-lo)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+          </div>
+        </div>
+      </div>
+      <div id="arch-1" hidden>
+        <div class="receipt-card">
+          <div class="card-row">
+            <div style="width:40px;height:40px;border-radius:20px;background:var(--pink-soft);display:flex;align-items:center;justify-content:center;font-size:18px;">🧾</div>
+            <div style="flex:1;">
+              <div style="font-size:15px;font-weight:600;color:var(--txt-hi);margin-bottom:2px;">강남 24시 동물병원</div>
+              <div style="font-size:12px;color:var(--txt-mid);">2026.11.09 · 초코</div>
+            </div>
+            <div style="font-size:15px;font-weight:700;color:var(--txt-hi);font-variant-numeric:tabular-nums;">₩65,000</div>
+          </div>
+        </div>
+        <div class="receipt-card">
+          <div class="card-row">
+            <div style="width:40px;height:40px;border-radius:20px;background:var(--pink-soft);display:flex;align-items:center;justify-content:center;font-size:18px;">🧾</div>
+            <div style="flex:1;">
+              <div style="font-size:15px;font-weight:600;color:var(--txt-hi);margin-bottom:2px;">서초 동물의료센터</div>
+              <div style="font-size:12px;color:var(--txt-mid);">2026.10.22 · 초코</div>
+            </div>
+            <div style="font-size:15px;font-weight:700;color:var(--txt-hi);font-variant-numeric:tabular-nums;">₩132,000</div>
+          </div>
+        </div>
+      </div>
+      <div id="arch-2" hidden>
+        <div class="receipt-card">
+          <div class="card-row">
+            <div style="width:40px;height:40px;border-radius:20px;background:var(--bg-3);display:flex;align-items:center;justify-content:center;font-size:18px;">🏥</div>
+            <div style="flex:1;">
+              <div style="font-size:15px;font-weight:600;color:var(--txt-hi);margin-bottom:2px;">강남 24시 동물병원</div>
+              <div style="font-size:12px;color:var(--txt-mid);">2026.11.09 · 초코 · 소화기</div>
+            </div>
+          </div>
+        </div>
+        <div class="receipt-card">
+          <div class="card-row">
+            <div style="width:40px;height:40px;border-radius:20px;background:var(--bg-3);display:flex;align-items:center;justify-content:center;font-size:18px;">🏥</div>
+            <div style="flex:1;">
+              <div style="font-size:15px;font-weight:600;color:var(--txt-hi);margin-bottom:2px;">서초 동물의료센터</div>
+              <div style="font-size:12px;color:var(--txt-mid);">2026.10.22 · 초코 · 신경계</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <button class="btn btn-soft" onclick="go('insurance')">🛡️ 영수증 기반 보험 추천 보기</button>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>홈</div>
+      <div class="tab active" onclick="go('archive')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2"/></svg>보관함</div>
+      <div class="sos-fab" onclick="go('triage-input')"><div class="sos-fab-icon">🚨</div><div class="sos-fab-label">SOS</div></div>
+      <div class="tab" onclick="go('hospital')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>병원</div>
+      <div class="tab" onclick="go('mypage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="7" r="4"/></svg>마이</div>
+    </div>
+    <div class="home-bar"></div>
+  </div>
+
+  <!-- S010 Insurance -->
+  <div class="screen" data-s="insurance">
+    <div class="topbar">
+      <div class="topbar-back" onclick="goBack()">‹ 뒤로</div>
+      <div class="topbar-title">펫보험 추천</div>
+      <div></div>
+    </div>
+    <div class="scroll">
+      <div class="card" style="background:var(--pink-soft);border-color:var(--pink);margin-bottom:16px;">
+        <div style="font-size:14px;color:var(--pink);line-height:1.65;">
+          🧾 초코의 영수증 2건 (₩197,000) 분석 결과<br>
+          <b>소화기·신경계 보장이 필요해요</b>
+        </div>
+      </div>
+      <div class="ins-card top">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div>
+            <div style="font-size:15px;font-weight:700;color:var(--txt-hi);">메리츠 펫보험 프리미엄</div>
+            <div style="font-size:12px;color:var(--txt-mid);">메리츠화재 · 월 ₩28,900</div>
+          </div>
+          <span class="badge badge-pink">추천 1위</span>
+        </div>
+        <div style="font-size:13px;color:var(--txt-mid);line-height:1.75;margin-bottom:12px;">
+          ✅ 소화기 질환 80% 보장<br>
+          ✅ 신경계 질환 80% 보장<br>
+          ✅ 응급 처치비 포함
+        </div>
+        <button class="btn btn-pink btn-sm" onclick="toast('메리츠 보험 가입 페이지로 이동합니다')">가입하기 →</button>
+      </div>
+      <div class="ins-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div>
+            <div style="font-size:15px;font-weight:700;color:var(--txt-hi);">삼성화재 애니펫</div>
+            <div style="font-size:12px;color:var(--txt-mid);">삼성화재 · 월 ₩22,500</div>
+          </div>
+          <span class="badge badge-neutral">추천 2위</span>
+        </div>
+        <div style="font-size:13px;color:var(--txt-mid);line-height:1.75;margin-bottom:12px;">
+          ✅ 소화기 질환 70% 보장<br>
+          ⚠️ 신경계 질환 특약 필요<br>
+          ✅ 통원비 포함
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="toast('삼성 보험 가입 페이지로 이동합니다')">자세히 보기</button>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>홈</div>
+      <div class="tab" onclick="go('archive')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2"/></svg>보관함</div>
+      <div class="sos-fab" onclick="go('triage-input')"><div class="sos-fab-icon">🚨</div><div class="sos-fab-label">SOS</div></div>
+      <div class="tab" onclick="go('hospital')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>병원</div>
+      <div class="tab" onclick="go('mypage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="7" r="4"/></svg>마이</div>
+    </div>
+    <div class="home-bar"></div>
+  </div>
+
+  <!-- S012 Mypage -->
+  <div class="screen" data-s="mypage">
+    <div class="topbar">
+      <div class="topbar-title">마이페이지</div>
+      <div></div>
+    </div>
+    <div class="scroll">
+      <div class="card" style="padding:20px;margin-bottom:16px;">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div style="width:60px;height:60px;border-radius:30px;background:var(--pink-soft);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;">👤</div>
+          <div style="flex:1;">
+            <div style="font-size:17px;font-weight:700;color:var(--txt-hi);margin-bottom:2px;">김보호자</div>
+            <div style="font-size:12px;color:var(--txt-mid);">protector@email.com</div>
+          </div>
+          <button class="btn btn-soft btn-sm" style="width:auto;padding:0 14px;" onclick="go('profile-edit')">수정</button>
+        </div>
+      </div>
+      <div class="card" style="padding:0 16px;">
+        <div class="menu-row" onclick="go('profile-edit')">
+          <span style="font-size:20px;">👤</span>
+          <span style="flex:1;font-size:15px;color:var(--txt-hi);">프로필 수정</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--txt-lo)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+        <div class="menu-row" onclick="go('profile-add')">
+          <span style="font-size:20px;">🐾</span>
+          <span style="flex:1;font-size:15px;color:var(--txt-hi);">반려동물 관리</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--txt-lo)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+        <div class="menu-row" onclick="go('archive')">
+          <span style="font-size:20px;">📋</span>
+          <span style="flex:1;font-size:15px;color:var(--txt-hi);">판정·영수증 보관함</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--txt-lo)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+        <div class="menu-row" onclick="go('insurance')">
+          <span style="font-size:20px;">🛡️</span>
+          <span style="flex:1;font-size:15px;color:var(--txt-hi);">펫보험 추천</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--txt-lo)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+        <div class="menu-row" onclick="toast('알림 설정')">
+          <span style="font-size:20px;">🔔</span>
+          <span style="flex:1;font-size:15px;color:var(--txt-hi);">알림 설정</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--txt-lo)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+        <div class="menu-row" style="border:none;" onclick="toast('이용약관')">
+          <span style="font-size:20px;">📄</span>
+          <span style="flex:1;font-size:15px;color:var(--txt-hi);">이용약관 · 개인정보</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--txt-lo)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <button class="btn btn-outline" style="color:var(--txt-mid);font-weight:500;" onclick="go('onboard')">로그아웃</button>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>홈</div>
+      <div class="tab" onclick="go('archive')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2"/></svg>보관함</div>
+      <div class="sos-fab" onclick="go('triage-input')"><div class="sos-fab-icon">🚨</div><div class="sos-fab-label">SOS</div></div>
+      <div class="tab" onclick="go('hospital')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>병원</div>
+      <div class="tab active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="7" r="4"/></svg>마이</div>
+    </div>
+    <div class="home-bar"></div>
+  </div>
+
+  <!-- Profile Edit -->
+  <div class="screen" data-s="profile-edit">
+    <div class="topbar">
+      <div class="topbar-back" onclick="go('mypage')">‹ 뒤로</div>
+      <div class="topbar-title">프로필 수정</div>
+      <div class="topbar-action" onclick="saveProfile()">저장</div>
+    </div>
+    <div class="scroll">
+      <div style="text-align:center;margin-bottom:28px;">
+        <div style="position:relative;display:inline-block;">
+          <div style="width:84px;height:84px;border-radius:42px;background:var(--pink-soft);display:flex;align-items:center;justify-content:center;font-size:38px;">👤</div>
+          <div onclick="toast('사진 변경')" style="position:absolute;bottom:0;right:0;width:26px;height:26px;border-radius:13px;background:var(--pink);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:12px;border:2px solid var(--bg);">✏️</div>
+        </div>
+        <div style="font-size:13px;color:var(--pink);margin-top:8px;cursor:pointer;" onclick="toast('사진 변경')">사진 변경</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <div style="font-size:12px;font-weight:600;color:var(--txt-mid);margin-bottom:6px;letter-spacing:0.03em;text-transform:uppercase;">이름</div>
+          <input class="input" id="edit-name" value="김보호자">
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:600;color:var(--txt-mid);margin-bottom:6px;letter-spacing:0.03em;text-transform:uppercase;">이메일</div>
+          <input class="input" id="edit-email" value="protector@email.com">
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:600;color:var(--txt-mid);margin-bottom:6px;letter-spacing:0.03em;text-transform:uppercase;">전화번호</div>
+          <input class="input" id="edit-phone" value="010-1234-5678">
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:600;color:var(--txt-mid);margin-bottom:6px;letter-spacing:0.03em;text-transform:uppercase;">주소</div>
+          <input class="input" id="edit-addr" value="서울 강남구 역삼동">
+        </div>
+      </div>
+      <div class="divider" style="margin:24px 0;"></div>
+      <div style="font-size:15px;font-weight:700;color:var(--txt-hi);margin-bottom:14px;">알림 설정</div>
+      <div class="card" style="padding:0 16px;">
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="checkbox on"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5l3.5 3.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div>
+            <div style="font-size:14px;color:var(--txt-hi);">판정 결과 알림</div>
+            <div style="font-size:12px;color:var(--txt-lo);">AI 판정 완료 시 푸시 알림</div>
+          </div>
+        </div>
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="checkbox on"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5l3.5 3.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div>
+            <div style="font-size:14px;color:var(--txt-hi);">예약 알림</div>
+            <div style="font-size:12px;color:var(--txt-lo);">병원 예약 확정·취소 알림</div>
+          </div>
+        </div>
+        <div class="check-item" style="border:none;" onclick="toggleCheck(this)">
+          <div class="checkbox"></div>
+          <div>
+            <div style="font-size:14px;color:var(--txt-hi);">마케팅 알림</div>
+            <div style="font-size:12px;color:var(--txt-lo);">펫보험·이벤트 소식</div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:24px;display:flex;flex-direction:column;gap:8px;">
+        <button class="btn btn-pink" onclick="saveProfile()">변경사항 저장</button>
+        <button class="btn btn-outline" style="color:var(--danger);border-color:rgba(255,59,92,0.25);" onclick="toast('계정이 삭제됩니다 (데모)')">회원 탈퇴</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Add -->
+  <div class="screen" data-s="profile-add">
+    <div class="topbar">
+      <div class="topbar-back" onclick="goBack()">‹ 뒤로</div>
+      <div class="topbar-title">반려동물 등록</div>
+      <div></div>
+    </div>
+    <div class="scroll">
+      <div style="text-align:center;margin-bottom:24px;">
+        <div style="width:84px;height:84px;border-radius:42px;background:var(--pink-soft);border:2.5px dashed var(--pink);display:flex;align-items:center;justify-content:center;font-size:34px;margin:0 auto 8px;cursor:pointer;" onclick="toast('사진 선택')">🐾</div>
+        <div style="font-size:13px;color:var(--pink);cursor:pointer;" onclick="toast('사진 선택')">사진 추가</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:11px;">
+        <input class="input" placeholder="이름 (예: 초코)">
+        <select class="input"><option value="">종 선택</option><option>강아지</option><option>고양이</option><option>기타</option></select>
+        <input class="input" placeholder="품종 (예: 말티즈)">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <input class="input" placeholder="나이 (예: 3세)">
+          <input class="input" placeholder="체중 (예: 4.2kg)">
+        </div>
+        <input class="input" placeholder="기저질환 (예: 슬개골 탈구)">
+      </div>
+      <div style="margin-top:24px;">
+        <button class="btn btn-pink" onclick="toast('저장되었어요 🐾');setTimeout(()=>go('home'),800);">저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast"></div>
+
+  <!-- Loading overlay -->
+  <div id="loading" hidden style="position:absolute;inset:0;background:rgba(255,255,255,0.88);backdrop-filter:blur(12px);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:500;border-radius:50px;gap:16px;">
+    <div class="loading-ring"></div>
+    <div style="font-size:15px;font-weight:700;color:var(--pink);">AI 판정 중...</div>
+    <div style="font-size:13px;color:var(--txt-mid);">증상 영상 분석 · 위험도 계산</div>
+  </div>
+
+</div><!-- /phone -->
+</div><!-- /stage -->
+
+<script>
+// ── State ──
+let prevS = 'home', curS = 'onboard', obStep = 0;
+const obData = [
+  { e:'🐾', t:'VETI에 오신 걸 환영해요',         d:'반려동물 응급 상황, 이제 혼자 걱정하지 마세요. AI가 5초 만에 위험도를 판정해 드려요.' },
+  { e:'🏥', t:'가까운 병원을 즉시 연결해요',      d:'24시 응급 동물병원을 실시간으로 찾아 ETA를 계산하고, 증상을 미리 공유해 대기를 줄여요.' },
+  { e:'💰', t:'진료비와 보험까지 한 번에',        d:'영수증 OCR로 진료비를 보관하고, 맞춤 펫보험을 추천받아 경제적 부담을 줄여요.' }
+];
+
+// ── Navigation ──
+function go(id) {
+  if (id !== curS) prevS = curS;
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const t = document.querySelector(`[data-s="${id}"]`);
+  if (t) { t.classList.add('active'); curS = id; }
+}
+function goBack() { go(prevS || 'home'); }
+
+// ── Onboarding ──
+function onboardNext() {
+  obStep++;
+  if (obStep >= obData.length) { go('login'); obStep = 0; return; }
+  const d = obData[obStep];
+  document.getElementById('ob-emoji').textContent = d.e;
+  document.getElementById('ob-title').textContent = d.t;
+  document.getElementById('ob-desc').textContent = d.d;
+  document.querySelectorAll('.dot').forEach((dot, i) => dot.classList.toggle('active', i === obStep));
+  if (obStep === obData.length - 1) document.getElementById('ob-btn').textContent = '시작하기';
+}
+
+// ── Toast ──
+let toastTmr;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTmr);
+  toastTmr = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+// ── Pet select ──
+function selectPet(el, name) {
+  document.querySelectorAll('.pet-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  const n = document.getElementById('pet-name-display');
+  if (n) n.textContent = name;
+  toast(name + '을(를) 선택했어요 🐾');
+}
+
+// ── AI analysis ──
+function startAnalysis() {
+  const ov = document.getElementById('loading');
+  ov.hidden = false;
+  setTimeout(() => { ov.hidden = true; go('triage-result'); }, 2200);
+}
+
+// ── Checkbox ──
+function toggleCheck(el) {
+  const cb = el.querySelector('.checkbox');
+  const on = cb.classList.toggle('on');
+  cb.innerHTML = on ? '<svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5l3.5 3.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '';
+}
+
+// ── Symptom pills ──
+function togglePill(el) { el.classList.toggle('on'); }
+
+// ── Filter tags ──
+function toggleFilter(el) {
+  document.querySelectorAll('.filter-tag').forEach(t => t.classList.remove('on'));
+  el.classList.add('on');
+}
+
+// ── Toggle switch ──
+function toggleSwitch(el) { el.classList.toggle('on'); }
+
+// ── Reserve ──
+function reserveConfirm() {
+  // 진료 후 영수증 자동 보관 실행 (강남 24시 동물병원, 55000원, 소화기)
+  autoSaveReceipt('강남 24시 동물병원',55000, '소화기');
+  setTimeout(() => go('home'), 1800);
+}
+
+// ── Archive tabs ──
+function switchTab(idx) {
+  document.querySelectorAll('#arch-tabs .archive-tab').forEach((t, i) => t.classList.toggle('on', i === idx));
+  [0,1,2].forEach(i => { const el = document.getElementById('arch-' + i); if (el) el.hidden = i !== idx; });
+}
+
+// ── Save profile ──
+function saveProfile() {
+  toast('프로필이 저장되었어요 ✅');
+  setTimeout(() => go('mypage'), 1200);
+}
+</script>
+
+<!-- 수퍼베이스 공식 라이브러리 불러오기 -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- 네가 만든 사후 단계(영수증 보관함) 코드 연결 -->
+<script src="./post-care.js"></script>
+
+</body></html>
