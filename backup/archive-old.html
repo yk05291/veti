@@ -1,0 +1,99 @@
+<!-- 예전 보관함 화면 (index.html의 data-s="archive" 위쪽 부분) -->
+  <div class="screen" data-s="archive">
+    <div class="topbar">
+      <div class="topbar-title">보관함</div>
+      <div></div>
+    </div>
+    <div class="scroll">
+      <div class="archive-tabs" id="arch-tabs">
+        <div class="archive-tab on" onclick="switchTab(0)">판정 기록</div>
+        <div class="archive-tab" onclick="switchTab(1)">영수증</div>
+        <div class="archive-tab" onclick="switchTab(2)">방문 이력</div>
+      </div>
+      <div id="arch-0">
+        <div class="receipt-card" onclick="go('triage-result')">
+          <div class="card-row">
+            <div style="width:40px;height:40px;border-radius:20px;background:rgba(255,149,0,0.10);display:flex;align-items:center;justify-content:center;font-size:18px;">🐾</div>
+            <div style="flex:1;">
+              <div style="display:flex;align-items:center;gap:7px;margin-bottom:3px;">
+                <span style="font-size:15px;font-weight:600;color:var(--txt-hi);">구토 · 무기력</span>
+                <span class="badge badge-warn">2단계</span>
+              </div>
+              <span style="font-size:12px;color:var(--txt-mid);">2026.11.09 23:32 · 초코</span>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--txt-lo)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+          </div>
+        </div>
+        <div class="receipt-card" onclick="go('triage-result')">
+          <div class="card-row">
+            <div style="width:40px;height:40px;border-radius:20px;background:rgba(52,199,89,0.10);display:flex;align-items:center;justify-content:center;font-size:18px;">🐾</div>
+            <div style="flex:1;">
+              <div style="display:flex;align-items:center;gap:7px;margin-bottom:3px;">
+                <span style="font-size:15px;font-weight:600;color:var(--txt-hi);">다리 절뚝임</span>
+                <span class="badge badge-safe">4단계</span>
+              </div>
+              <span style="font-size:12px;color:var(--txt-mid);">2026.11.07 09:14 · 초코</span>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--txt-lo)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+          </div>
+        </div>
+        <div class="receipt-card" onclick="go('triage-result')">
+          <div class="card-row">
+            <div style="width:40px;height:40px;border-radius:20px;background:rgba(255,59,92,0.10);display:flex;align-items:center;justify-content:center;font-size:18px;">🐾</div>
+            <div style="flex:1;">
+              <div style="display:flex;align-items:center;gap:7px;margin-bottom:3px;">
+                <span style="font-size:15px;font-weight:600;color:var(--txt-hi);">발작</span>
+                <span class="badge badge-danger">1단계</span>
+              </div>
+              <span style="font-size:12px;color:var(--txt-mid);">2026.10.22 03:17 · 초코</span>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--txt-lo)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+          </div>
+        </div>
+      </div>
+      <div id="arch-1" hidden>
+        <div class="receipt-card">
+          <div class="card-row">
+            <div style="width:40px;height:40px;border-radius:20px;background:var(--pink-soft);display:flex;align-items:center;justify-content:center;font-size:18px;">🧾</div>
+            <div style="flex:1;">
+              <div style="font-size:15px;font-weight:600;color:var(--txt-hi);margin-bottom:2px;">강남 24시 동물병원</div>
+              <div style="font-size:12px;color:var(--txt-mid);">2026.11.09 · 초코</div>
+            </div>
+            <div style="font-size:15px;font-weight:700;color:var(--txt-hi);font-variant-numeric:tabular-nums;">₩65,000</div>
+          </div>
+        </div>
+        <div class="receipt-card">
+          <div class="card-row">
+            <div style="width:40px;height:40px;border-radius:20px;background:var(--pink-soft);display:flex;align-items:center;justify-content:center;font-size:18px;">🧾</div>
+            <div style="flex:1;">
+              <div style="font-size:15px;font-weight:600;color:var(--txt-hi);margin-bottom:2px;">서초 동물의료센터</div>
+              <div style="font-size:12px;color:var(--txt-mid);">2026.10.22 · 초코</div>
+            </div>
+            <div style="font-size:15px;font-weight:700;color:var(--txt-hi);font-variant-numeric:tabular-nums;">₩132,000</div>
+          </div>
+        </div>
+        <button class="btn btn-soft" onclick="go('insurance')">🛡️ 영수증 기반 보험 추천 보기</button>
+      </div>
+      <div id="arch-2" hidden>
+        <div class="receipt-card">
+          <div class="card-row">
+            <div style="width:40px;height:40px;border-radius:20px;background:var(--bg-3);display:flex;align-items:center;justify-content:center;font-size:18px;">🏥</div>
+            <div style="flex:1;">
+              <div style="font-size:15px;font-weight:600;color:var(--txt-hi);margin-bottom:2px;">강남 24시 동물병원</div>
+              <div style="font-size:12px;color:var(--txt-mid);">2026.11.09 · 초코 · 소화기</div>
+            </div>
+          </div>
+        </div>
+        <div class="receipt-card">
+          <div class="card-row">
+            <div style="width:40px;height:40px;border-radius:20px;background:var(--bg-3);display:flex;align-items:center;justify-content:center;font-size:18px;">🏥</div>
+            <div style="flex:1;">
+              <div style="font-size:15px;font-weight:600;color:var(--txt-hi);margin-bottom:2px;">서초 동물의료센터</div>
+              <div style="font-size:12px;color:var(--txt-mid);">2026.10.22 · 초코 · 신경계</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+    </div>
+    </div>
