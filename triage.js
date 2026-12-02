@@ -842,3 +842,69 @@ async function shareReportLink() {
     copyReportLink();
   }
 }
+
+
+// =========================================================
+// 영수증 OCR: 보관함 > 영수증에서 사진을 고르면
+// AI(Gemini, swift-api 함수)가 병원명·날짜·금액·진료 분야를 읽어 입력칸을 채워요.
+// 입력칸 HTML은 post-care.js가 그리고, 여기서는 사진 선택만 감시합니다.
+// =========================================================
+function imageFileToDataUrl(file, maxSide = 1280) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(img.src);
+      resolve(canvas.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => reject(new Error('사진을 열 수 없어요'));
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+async function runReceiptOcr(file) {
+  const label = document.getElementById('receipt-file-label');
+  const setLabel = (t) => { if (label) label.textContent = t; };
+  setLabel('영수증을 읽는 중이에요...');
+  try {
+    const image = await imageFileToDataUrl(file);
+    const call = supabaseClient.functions.invoke(TRIAGE_AI_FUNCTION, { body: { task: 'receipt', image } });
+    const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('응답 시간 초과')), 30000));
+    const { data, error } = await Promise.race([call, timeout]);
+    if (error) throw error;
+    console.log('[ocr] 영수증 읽기 결과', data);
+
+    if (!data || data.is_receipt === false) {
+      setLabel(`✅ ${file.name}`);
+      toast('영수증으로 보이지 않아요. 직접 입력해 주세요');
+      return;
+    }
+    const fill = (id, value) => {
+      const el = document.getElementById(id);
+      if (el && value) el.value = value;
+    };
+    fill('receipt-hospital', data.hospital_name);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(data.visit_date || '')) fill('receipt-date', data.visit_date);
+    if (Number(data.total_amount) > 0) fill('receipt-amount', String(data.total_amount));
+    const cat = document.getElementById('receipt-category');
+    if (cat && data.category && [...cat.options].some(o => o.value === data.category)) cat.value = data.category;
+
+    setLabel(`✅ ${file.name} · 자동 입력됨`);
+    toast('영수증을 읽었어요. 내용이 맞는지 확인해 주세요');
+  } catch (err) {
+    console.warn('[ocr] 영수증 읽기 실패 → 직접 입력', err);
+    setLabel(`✅ ${file.name}`);
+    toast('영수증을 자동으로 읽지 못했어요. 직접 입력해 주세요');
+  }
+}
+
+document.addEventListener('change', (e) => {
+  const input = e.target;
+  if (!input || input.id !== 'receipt-file') return;
+  const file = input.files && input.files[0];
+  if (file && file.type.startsWith('image/')) runReceiptOcr(file);
+});
