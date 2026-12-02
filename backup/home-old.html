@@ -1,0 +1,89 @@
+<!-- 예전 홈 화면 (index.html의 data-s="home" 위쪽 부분). 되돌리려면 이 내용으로 교체 -->
+  <div class="screen" data-s="home">
+    <div class="topbar">
+      <img class="brand-logo brand-logo-sm" src="assets/logo-wordmark.png" alt="VETi">
+      <div onclick="toast('새로운 알림이 없어요')" style="width:36px;height:36px;border-radius:18px;background:var(--bg-2);display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid var(--border);">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--txt-hi)" stroke-width="1.8"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+      </div>
+    </div>
+    <div class="scroll">
+      <!-- SOS Banner -->
+      <div class="sos-banner" onclick="go('triage-input')">
+        <div>
+          <div style="font-size:15px;font-weight:700;color:white;">🚨 응급 증상이 있나요?</div>
+          <div style="font-size:13px;color:rgba(255,255,255,0.78);margin-top:3px;">SOS · AI 위험도 즉시 판정</div>
+        </div>
+        <div style="background:white;color:var(--pink);border-radius:16px;padding:8px 16px;font-size:13px;font-weight:700;">지금 판정</div>
+      </div>
+
+      <!-- Pets -->
+      <div class="sec-label">내 반려동물</div>
+      <div id="pet-list" style="display:flex;gap:8px;margin-bottom:20px;overflow-x:auto;padding-bottom:4px;">
+        <div class="pet-card" onclick="go('profile-add')" style="border-style:dashed;min-width:72px;">
+          <div class="pet-avatar" style="background:transparent;font-size:22px;color:var(--txt-lo);">+</div>
+          <span class="pet-label" style="color:var(--txt-lo);">추가</span>
+        </div>
+      </div>
+
+      <!-- Current pet info -->
+      <div class="card card-tappable" onclick="go('profile-add')" style="margin-bottom:20px;">
+        <div class="card-row">
+          <div id="pet-emoji-display" style="width:48px;height:48px;border-radius:24px;background:var(--pink-soft);display:flex;align-items:center;justify-content:center;font-size:24px;">🐾</div>
+          <div style="flex:1;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+              <span style="font-size:16px;font-weight:700;color:var(--txt-hi);" id="pet-name-display">반려동물을 등록해 주세요</span>
+              <span class="badge badge-pink" id="pet-breed-display" hidden></span>
+            </div>
+            <span style="font-size:13px;color:var(--txt-mid);" id="pet-detail-display">눌러서 우리 아이를 등록해요</span>
+          </div>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--txt-lo)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+      </div>
+
+      <!-- Recent records -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <div class="sec-label" style="margin:0;">최근 판정 기록</div>
+        <span style="font-size:13px;color:var(--pink);cursor:pointer;font-weight:600;" onclick="go('archive')">전체보기</span>
+      </div>
+      <div class="card card-tappable" onclick="go('triage-result')" style="margin-bottom:8px;">
+        <div class="card-row">
+          <div style="width:44px;height:44px;border-radius:22px;background:rgba(255,149,0,0.12);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;flex-shrink:0;"><span class="brand-font" style="font-size:19px;color:var(--warn);">2</span><span style="font-size:10px;font-weight:700;color:var(--warn);margin-top:1px;">단계</span></div>
+          <div style="flex:1;">
+            <div style="display:flex;align-items:center;gap:7px;margin-bottom:3px;">
+              <span style="font-size:15px;font-weight:600;color:var(--txt-hi);">구토 · 무기력</span>
+              <span class="badge badge-warn">주의</span>
+            </div>
+            <span style="font-size:12px;color:var(--txt-mid);">어제 오후 11:32</span>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--txt-lo)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+      </div>
+      <div class="card card-tappable" onclick="go('triage-result')">
+        <div class="card-row">
+          <div style="width:44px;height:44px;border-radius:22px;background:rgba(52,199,89,0.12);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;flex-shrink:0;"><span class="brand-font" style="font-size:19px;color:var(--safe);">4</span><span style="font-size:10px;font-weight:700;color:var(--safe);margin-top:1px;">단계</span></div>
+          <div style="flex:1;">
+            <div style="display:flex;align-items:center;gap:7px;margin-bottom:3px;">
+              <span style="font-size:15px;font-weight:600;color:var(--txt-hi);">다리 절뚝임</span>
+              <span class="badge badge-safe">안정</span>
+            </div>
+            <span style="font-size:12px;color:var(--txt-mid);">3일 전 오전 9:14</span>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--txt-lo)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+      </div>
+
+      <!-- Quick menu -->
+      <div class="sec-label" style="margin-top:20px;">빠른 메뉴</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="card card-tappable" onclick="go('hospital')" style="text-align:center;padding:20px 12px;cursor:pointer;">
+          <div style="font-size:30px;margin-bottom:7px;">🏥</div>
+          <div style="font-size:14px;font-weight:600;color:var(--txt-hi);">병원 찾기</div>
+          <div style="font-size:11px;color:var(--txt-lo);margin-top:2px;">24시 응급</div>
+        </div>
+        <div class="card card-tappable" onclick="go('insurance')" style="text-align:center;padding:20px 12px;cursor:pointer;">
+          <div style="font-size:30px;margin-bottom:7px;">🛡️</div>
+          <div style="font-size:14px;font-weight:600;color:var(--txt-hi);">펫보험 추천</div>
+          <div style="font-size:11px;color:var(--txt-lo);margin-top:2px;">맞춤 분석</div>
+        </div>
+      </div>
+    </div>
