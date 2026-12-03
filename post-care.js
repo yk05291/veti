@@ -462,13 +462,39 @@ function handleLocationConsent(agreed) {
   );
 }
 
+// 카카오맵 SDK 다시 불러오기 (index.html의 SDK가 실패했을 때 대비)
+// 도메인이 카카오 콘솔에 등록되지 않으면 카카오가 SDK를 거절해서 실패해요.
+const KAKAO_MAP_JS_KEY = '61213333c395faee0441613e11c98ba3';
+let kakaoSdkPromise = null;
+function loadKakaoMapSdk() {
+  if (typeof kakao !== 'undefined' && kakao.maps) return Promise.resolve();
+  if (kakaoSdkPromise) return kakaoSdkPromise;
+  kakaoSdkPromise = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${KAKAO_MAP_JS_KEY}&autoload=false`;
+    s.onload = () => (typeof kakao !== 'undefined' && kakao.maps) ? resolve() : reject(new Error('kakao.maps 없음'));
+    s.onerror = () => reject(new Error('카카오맵 SDK 로드 실패 (도메인 등록 확인)'));
+    document.head.appendChild(s);
+  }).catch(err => { kakaoSdkPromise = null; console.warn('[map]', err.message, location.origin); throw err; });
+  return kakaoSdkPromise;
+}
+
 // 3) 실제 카카오맵 렌더링 및 병원 마커 표시
 function renderRealKakaoMap(hospitals) {
   const mapContainer = document.getElementById('kakao-real-map');
   if (!mapContainer) return;
 
   if (typeof kakao === 'undefined' || !kakao.maps) {
-    mapContainer.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:12px;color:var(--txt-mid);padding:12px;text-align:center;">카카오맵 SDK 로딩 중... (Live Server로 실행해 주세요)</div>`;
+    // SDK가 아직 없으면 한 번 더 불러 보고, 성공하면 지도를 다시 그림
+    const msg = (text) => { mapContainer.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:12px;color:var(--txt-mid);padding:12px;text-align:center;line-height:1.6;">${text}</div>`; };
+    if (location.protocol === 'file:') {
+      msg('파일을 직접 열면 지도가 안 떠요. VS Code의 Live Server로 열어 주세요.');
+      return;
+    }
+    msg('카카오 지도를 불러오는 중이에요');
+    loadKakaoMapSdk()
+      .then(() => renderRealKakaoMap(hospitals))
+      .catch(() => msg(`카카오 지도를 불러오지 못했어요.<br>카카오 개발자 콘솔 › 앱 › 플랫폼 › Web에<br><b>${location.origin}</b> 을(를) 등록해 주세요.`));
     return;
   }
 
