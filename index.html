@@ -2,6 +2,8 @@
 <title>VETI</title>
 <!-- 화면 모드: 저장된 선택(자동/라이트/다크)을 그림 그리기 전에 먼저 적용해서 깜빡임 방지 -->
 <script>(function(){try{var m=localStorage.getItem('veti-theme');var d=m==='dark'||(m!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+<!-- 언어 설정: 휴대폰 언어(또는 마이페이지에서 고른 언어)로 화면 글자를 바꿔요 -->
+<script src="i18n.js"></script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <!-- 앱 전체 글꼴: Pretendard (국내 UI/UX에서 가장 많이 쓰는 글꼴) -->

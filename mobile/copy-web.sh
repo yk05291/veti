@@ -5,5 +5,6 @@ cd "$(dirname "$0")"
 rm -rf www && mkdir www
 cp ../index.html ../report.html ../manifest.json ../sw.js www/
 for f in ../*.js; do cp "$f" www/; done
-cp -R ../assets ../icons www/
+cp ../*.css www/
+cp -R ../assets ../icons ../i18n www/
 echo "웹 파일을 www/ 에 복사했어요."
