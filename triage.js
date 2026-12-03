@@ -360,7 +360,10 @@ async function startAnalysis() {
 // =========================================================
 const TRIAGE_FRAME_COUNT = 6;      // 영상에서 뽑을 장면 수
 const TRIAGE_FRAME_WIDTH = 512;    // 장면 가로 크기(px) - 작을수록 AI 비용·속도 유리
-const TRIAGE_MAX_VIDEO_MB = 50;
+// 영상 자체는 서버에 올라가지 않고 폰 안에서 장면 6장만 뽑아 AI로 보내므로 큰 영상도 괜찮아요.
+// 브라우저는 파일을 메모리에 통째로 올리지 않고 필요한 부분만 읽어서 큰 파일도 괜찮아요.
+// 다만 아이폰은 앨범에서 고를 때 영상을 한 번 복사하느라 오래 걸릴 수 있어 2GB로 제한.
+const TRIAGE_MAX_VIDEO_MB = 2048;
 
 let triageVideo = null;     // { blob, frames: [dataURL...], duration, source: 'camera'|'file' }
 let triageStream = null;    // 켜져 있는 카메라
