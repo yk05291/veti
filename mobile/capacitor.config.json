@@ -1,0 +1,17 @@
+{
+  "appId": "com.veti.app",
+  "appName": "VETi",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#F2F4F6"
+  },
+  "server": {
+    "allowNavigation": [
+      "kauth.kakao.com",
+      "accounts.kakao.com",
+      "*.kakao.com",
+      "*.supabase.co"
+    ]
+  }
+}

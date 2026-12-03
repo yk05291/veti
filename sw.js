@@ -5,14 +5,16 @@
 // - Supabase, 카카오, AI 호출 등 다른 사이트 요청과 POST는 건드리지 않음
 // 파일 구조를 크게 바꾸면 CACHE_VERSION 숫자를 올려 주세요.
 // =========================================================
-const CACHE_VERSION = 'veti-v1';
+const CACHE_VERSION = 'veti-v3';
 const APP_SHELL = [
   './',
   './index.html',
   './pre-care.js',
   './post-care.js',
   './triage.js',
+  './care-plus.js',
   './manifest.json',
+  './icons/apple-touch-icon.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './assets/logo-wordmark.png',
