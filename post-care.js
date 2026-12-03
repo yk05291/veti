@@ -5,6 +5,13 @@ const SUPABASE_ANON_KEY ='sb_publishable_fmdubSF-tUxew2JidCNZmA_Z67vateh';
 // 2. 수퍼베이스 클라이언트 생성
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+// [보안] 영수증에 "어느 반려동물 것인지" 붙이기 (선택된 아이는 pre-care.js의 currentPet)
+// user_id는 Supabase가 로그인한 사람 번호로 자동으로 채워 줍니다.
+function currentPetReceiptFields() {
+  const pet = (typeof getSelectedPet === 'function') ? getSelectedPet() : null;
+  return { pet_id: pet ? pet.id : null, pet_name: pet ? pet.name : null };
+}
+
 // 현재 수정 중인 영수증 ID (null이면 새 등록, 숫자면 수정 모드)
 let editingReceiptId = null;
 
@@ -134,7 +141,7 @@ async function autoSaveReceipt(hospitalName, amount, category) {
     .from('receipts')
     .insert([
       {
-        pet_name: '초코',
+        ...currentPetReceiptFields(),
         hospital_name: hospitalName,
         visit_date: today,
         amount: amount,
@@ -170,7 +177,13 @@ async function uploadAndSaveReceipt() {
   if (fileInput.files && fileInput.files.length > 0) {
     const file = fileInput.files[0];
     const fileExt = file.name.split('.').pop();
-    const fileName = `receipt_${Date.now()}.${fileExt}`;
+    // [보안] 사진은 "내 번호/파일명" 폴더에 저장 (Storage 규칙이 내 폴더만 허용)
+    const { data: userData } = await supabaseClient.auth.getUser();
+    if (!userData || !userData.user) {
+      toast('로그인이 필요해요');
+      return;
+    }
+    const fileName = `${userData.user.id}/receipt_${Date.now()}.${fileExt}`;
 
     toast('영수증 사진을 업로드하고 있어요... ⏳');
 
@@ -225,7 +238,7 @@ async function uploadAndSaveReceipt() {
     .from('receipts')
     .insert([
       {
-        pet_name: '초코',
+        ...currentPetReceiptFields(),
         hospital_name: hospital,
         visit_date: visitDate,
         amount: Number(amount),
@@ -486,7 +499,7 @@ function renderRealKakaoMap(hospitals) {
 
   if (typeof kakao === 'undefined' || !kakao.maps) {
     // SDK가 아직 없으면 한 번 더 불러 보고, 성공하면 지도를 다시 그림
-    const msg = (text) => { mapContainer.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:12px;color:var(--txt-mid);padding:12px;text-align:center;line-height:1.6;">${text}</div>`; };
+    const msg = (text) => { mapContainer.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:12px;color:var(--txt-mid);padding:12px;text-align:center;line-height:1.6;"><div>${text}</div></div>`; };
     if (location.protocol === 'file:') {
       msg('파일을 직접 열면 지도가 안 떠요. VS Code의 Live Server로 열어 주세요.');
       return;
@@ -494,7 +507,7 @@ function renderRealKakaoMap(hospitals) {
     msg('카카오 지도를 불러오는 중이에요');
     loadKakaoMapSdk()
       .then(() => renderRealKakaoMap(hospitals))
-      .catch(() => msg(`카카오 지도를 불러오지 못했어요.<br>카카오 개발자 콘솔 › 앱 › 플랫폼 › Web에<br><b>${location.origin}</b> 을(를) 등록해 주세요.`));
+      .catch(() => msg(`카카오 지도를 불러오지 못했어요.<br>카카오 개발자 콘솔에서 지도용 JavaScript 키(${KAKAO_MAP_JS_KEY.slice(0, 6)}…)의<br>도메인에 <b>${location.origin}</b> 을 등록해 주세요.`));
     return;
   }
 
@@ -1186,9 +1199,8 @@ async function renderHospitalFeeCard(symptom = '전체') {
   // 2) 수퍼베이스 receipts 테이블에서 실제 보호자 영수증 데이터 가져오기
   let dbItems = [];
   try {
-    const { data: receipts } = await supabaseClient
-      .from('receipts')
-      .select('hospital_name, category, amount');
+    // [보안] 남의 영수증은 직접 못 보므로, 병원명·분류·금액만 익명으로 모아 주는 함수 사용
+    const { data: receipts } = await supabaseClient.rpc('receipt_fee_stats');
     dbItems = receipts || [];
   } catch (_) {}
 
@@ -1968,11 +1980,15 @@ async function renderMyHospitalReviews() {
 
   let dbReviews = [];
   try {
-    const { data } = await supabaseClient
+    // [보안] "내가 쓴 리뷰"만 가져오기 (리뷰 읽기는 전체 공개라서 직접 걸러야 함)
+    const { data: userData } = await supabaseClient.auth.getUser();
+    const myId = userData && userData.user ? userData.user.id : null;
+    const { data } = myId ? await supabaseClient
       .from('hospital_reviews')
       .select('*')
+      .eq('user_id', myId)
       .order('created_at', { ascending: false })
-      .limit(30);
+      .limit(30) : { data: [] };
     if (data) dbReviews = data.map(item => ({ ...item, _source: 'db' }));
   } catch (_) {}
 
@@ -2391,6 +2407,7 @@ async function confirmHospitalBookingAndSave() {
 
   // 2) Supabase receipts(영수증 보관함) 테이블에 실제 병원명 & 예상 진료비 저장!
   const newReceiptRow = {
+    ...currentPetReceiptFields(),
     hospital_name: hospName,
     category: symptom,
     amount: estimatedAmount,

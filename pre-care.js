@@ -25,6 +25,26 @@ async function loginWithKakao() {
 }
 
 
+// 로그인이 실패해서 돌아오면 주소에 error가 붙어 와요. 이유를 화면에 보여 주고 주소를 정리해요.
+(function showLoginErrorFromUrl() {
+  const q = new URLSearchParams(window.location.search);
+  const h = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  const err = q.get('error') || h.get('error');
+  if (!err) return;
+  const desc = q.get('error_description') || h.get('error_description') || '';
+  const code = q.get('error_code') || h.get('error_code') || '';
+  console.error('[login] 로그인 실패로 돌아옴', { err, code, desc });
+  window.history.replaceState(null, '', window.location.pathname);
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 16px);z-index:10000;background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 8px 24px rgba(0,0,0,0.18);font-size:14px;line-height:1.5;max-width:400px;margin:0 auto;';
+  box.innerHTML = '<b>카카오 로그인이 끝나지 않았어요</b><div style="color:#666;font-size:13px;margin-top:4px;word-break:break-all;"></div><button style="margin-top:10px;border:none;background:#F2F4F6;border-radius:10px;padding:8px 12px;font-weight:700;">닫기</button>';
+  box.querySelector('div').textContent = `이유: ${err}${code ? ' (' + code + ')' : ''} ${desc}`;
+  box.querySelector('button').onclick = () => box.remove();
+  const show = () => document.body.appendChild(box);
+  if (document.body) show(); else document.addEventListener('DOMContentLoaded', show);
+})();
+
+
 // ---------------------------------------------------------
 // 2. 로그아웃
 // ---------------------------------------------------------

@@ -5,7 +5,7 @@
 // - Supabase, 카카오, AI 호출 등 다른 사이트 요청과 POST는 건드리지 않음
 // 파일 구조를 크게 바꾸면 CACHE_VERSION 숫자를 올려 주세요.
 // =========================================================
-const CACHE_VERSION = 'veti-v3';
+const CACHE_VERSION = 'veti-v4';
 const APP_SHELL = [
   './',
   './index.html',
@@ -13,6 +13,8 @@ const APP_SHELL = [
   './post-care.js',
   './triage.js',
   './care-plus.js',
+  './care-extras.js',
+  './care-extras.css',
   './manifest.json',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
@@ -23,6 +25,13 @@ const APP_SHELL = [
   './assets/mascot-worried.png',
   './assets/mascot-neutral.png',
   './assets/mascot-run.png',
+  // 흰 배경을 지운 그림 (다크 모드·회색 배경용)
+  './assets/clear/logo-wordmark.png',
+  './assets/clear/mascot-happy.png',
+  './assets/clear/mascot-smile.png',
+  './assets/clear/mascot-worried.png',
+  './assets/clear/mascot-neutral.png',
+  './assets/clear/mascot-run.png',
 ];
 
 self.addEventListener('install', (event) => {
@@ -65,5 +74,22 @@ self.addEventListener('fetch', (event) => {
       caches.open(CACHE_VERSION).then((c) => c.put(req, copy));
       return res;
     }).catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
+  );
+});
+
+// 케어 알림을 누르면 VETi 를 열고 알림 화면으로 이동
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = (event.notification.data && event.notification.data.url) || './index.html#reminders';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (const c of list) {
+        if (c.url.startsWith(self.registration.scope) && 'focus' in c) {
+          if ('navigate' in c) c.navigate(target).catch(() => {});
+          return c.focus();
+        }
+      }
+      return self.clients.openWindow(target);
+    })
   );
 });
