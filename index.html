@@ -308,7 +308,7 @@ select.input { appearance: none; cursor: pointer; }
   background: var(--pink-soft);
 }
 .onboard-title { font-size: 24px; font-weight: 800; color: var(--txt-hi); line-height: 1.3; margin-bottom: 10px; text-wrap: balance; }
-.onboard-desc { font-size: 15px; color: var(--txt-mid); line-height: 1.65; }
+.onboard-desc { font-size: 15px; color: var(--txt-mid); line-height: 1.65; white-space: pre-line; }
 .dots { display: flex; gap: 6px; justify-content: center; padding: 20px 0 8px; }
 .dot { width: 7px; height: 7px; border-radius: 4px; background: var(--border); transition: all 0.2s; }
 .dot.active { background: var(--pink); width: 22px; }
@@ -756,7 +756,8 @@ body, button, input, select, textarea { font-family: inherit; }
       <div class="onboard-slide">
         <div class="onboard-graphic" id="ob-emoji" style="background:none;width:auto;height:auto;"><img class="mascot mascot-float" src="assets/mascot-happy.png" alt="VETi 마스코트" style="height:220px;"></div>
         <div class="onboard-title" id="ob-title">VETI에 오신 걸 환영해요</div>
-        <div class="onboard-desc" id="ob-desc">반려동물 응급 상황, 이제 혼자 걱정하지 마세요. AI가 5초 만에 위험도를 판정해 드려요.</div>
+        <div class="onboard-desc" id="ob-desc">반려동물 응급 상황, 이제 혼자 걱정하지 마세요.
+AI가 5초 만에 위험도를 판정해 드려요.</div>
       </div>
       <div class="dots" id="ob-dots">
         <div class="dot active"></div>
@@ -1460,9 +1461,9 @@ body, button, input, select, textarea { font-family: inherit; }
 // ── State ──
 let prevS = 'home', curS = 'onboard', obStep = 0;
 const obData = [
-  { e:'assets/mascot-happy.png', t:'VETI에 오신 걸 환영해요',         d:'반려동물 응급 상황, 이제 혼자 걱정하지 마세요. AI가 5초 만에 위험도를 판정해 드려요.' },
+  { e:'assets/mascot-happy.png', t:'VETI에 오신 걸 환영해요',         d:'반려동물 응급 상황, 이제 혼자 걱정하지 마세요.\nAI가 5초 만에 위험도를 판정해 드려요.' },
   { e:'assets/mascot-run.png', t:'가까운 병원을 즉시 연결해요',      d:'24시 응급 동물병원을 실시간으로 찾아 ETA를 계산하고, 증상을 미리 공유해 대기를 줄여요.' },
-  { e:'assets/mascot-smile.png', t:'진료비와 보험까지 한 번에',        d:'영수증 OCR로 진료비를 보관하고, 맞춤 펫보험을 추천받아 경제적 부담을 줄여요.' }
+  { e:'assets/mascot-smile.png', t:'진료비와 보험까지 한 번에',        d:'영수증 OCR로 진료비를 보관하고,\n맞춤 펫보험을 추천받아 경제적 부담을 줄여요.' }
 ];
 
 // ── Navigation ──

@@ -5,7 +5,7 @@
 // - Supabase, 카카오, AI 호출 등 다른 사이트 요청과 POST는 건드리지 않음
 // 파일 구조를 크게 바꾸면 CACHE_VERSION 숫자를 올려 주세요.
 // =========================================================
-const CACHE_VERSION = 'veti-v7';
+const CACHE_VERSION = 'veti-v8';
 const APP_SHELL = [
   './',
   './index.html',
